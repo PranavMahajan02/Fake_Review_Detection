@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+
+# virtual environment
+venv/
+.venv/
+
+# AI models
+*.pt
+*.pth
+*.bin
+*.safetensors
+
+# datasets
+datasets/
+data/
+dataset/
+
+# model folders
+backend/model/
+backend/fake_review_model/
+
+# cache
+.cache/
+
+# vscode
+.vscode/
