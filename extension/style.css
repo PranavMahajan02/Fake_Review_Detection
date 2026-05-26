@@ -1,13 +1,120 @@
 body {
-    font-family: Arial;
-    width: 200px;
-    text-align: center;
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f8fafc;
 }
 
-button {
-    padding: 10px;
-    background: #4CAF50;
+.popup {
+    width: 340px;
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.icon {
+    background: #4f46e5;
     color: white;
+    padding: 6px;
+    border-radius: 8px;
+}
+
+.logo h1 {
+    font-size: 14px;
+    margin: 0;
+}
+
+.logo p {
+    font-size: 10px;
+    margin: 0;
+    color: #888;
+}
+
+.score-section {
+    text-align: center;
+    margin: 15px 0;
+}
+
+.circle {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 10px solid #10b981;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: auto;
+}
+
+.circle span {
+    font-size: 28px;
+    font-weight: bold;
+    color: #10b981;
+}
+
+.circle p {
+    font-size: 11px;
+    color: #999;
+    margin: 0;
+}
+
+.status {
+    margin-top: 10px;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+textarea {
+    width: 100%;
+    height: 100px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    padding: 10px;
+    resize: none;
+    margin-top: 5px;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+#clearBtn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    background: white;
+}
+
+#checkBtn {
+    flex: 2;
+    padding: 10px;
+    border-radius: 10px;
     border: none;
+    background: #4f46e5;
+    color: white;
+    font-weight: bold;
     cursor: pointer;
+}
+
+footer {
+    margin-top: 15px;
+    font-size: 10px;
+    text-align: center;
+    color: #999;
 }

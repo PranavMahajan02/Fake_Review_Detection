@@ -13,13 +13,28 @@ from sklearn.metrics import accuracy_score, precision_recall_fscore_support
 
 print("Loading dataset...")
 
-# Load cleaned dataset
-df = pd.read_csv("dataset/processed_reviews.csv")
+# =========================
+# LOAD DATASET
+# =========================
+df = pd.read_csv("dataset/final_dataset.csv")
 
-# Sample dataset (adjust size if needed)
-df = df.sample(n=min(20000, len(df)), random_state=42)
+print("Dataset distribution:")
+print(df['label'].value_counts())
 
-# Convert pandas dataframe to HuggingFace dataset
+print("\nSample data:")
+print(df.head())
+
+# Remove nulls just in case
+df.dropna(inplace=True)
+
+# =========================
+# SAMPLE (for performance)
+# =========================
+df = df.sample(n=min(80000, len(df)), random_state=42).reset_index(drop=True)
+
+# =========================
+# CONVERT TO HF DATASET
+# =========================
 dataset = Dataset.from_pandas(df)
 
 # Train-test split
@@ -27,34 +42,45 @@ dataset = dataset.train_test_split(test_size=0.2, seed=42)
 
 print("Dataset loaded!")
 
-# Load tokenizer
+# =========================
+# TOKENIZER
+# =========================
 tokenizer = AutoTokenizer.from_pretrained("distilbert-base-uncased")
 
 def tokenize(example):
-    return tokenizer(example["text"], truncation=True)
+    return tokenizer(
+        example["text"],
+        truncation=True,
+        padding=False   # handled dynamically later
+    )
 
-# Tokenize dataset
+# Tokenize
 dataset = dataset.map(tokenize, batched=True)
 
 # Remove unused columns
 dataset = dataset.remove_columns(["text"])
 dataset = dataset.rename_column("label", "labels")
+
+# Set format for PyTorch
 dataset.set_format("torch")
 
-# Dynamic padding (faster)
+# Dynamic padding
 data_collator = DataCollatorWithPadding(tokenizer=tokenizer)
 
 print("Loading model...")
 
-# Load model
+# =========================
+# MODEL
+# =========================
 model = AutoModelForSequenceClassification.from_pretrained(
     "distilbert-base-uncased",
     num_labels=2
 )
 
-# Metrics for evaluation
+# =========================
+# METRICS
+# =========================
 def compute_metrics(pred):
-
     labels = pred.label_ids
     preds = pred.predictions.argmax(-1)
 
@@ -71,13 +97,15 @@ def compute_metrics(pred):
         "recall": recall
     }
 
-
-# Training configuration
+# =========================
+# TRAINING CONFIG
+# =========================
 training_args = TrainingArguments(
 
     output_dir="backend/model",
 
-    eval_strategy="epoch",
+    eval_strategy="epoch",   # ✅ FIXED
+
     save_strategy="epoch",
 
     logging_dir="backend/logs",
@@ -90,14 +118,18 @@ training_args = TrainingArguments(
 
     weight_decay=0.01,
 
-    fp16=torch.cuda.is_available(),   # Enables GPU mixed precision
+    fp16=torch.cuda.is_available(),
 
     load_best_model_at_end=True,
+
+    save_total_limit=2,
 
     report_to="none"
 )
 
-# Trainer
+# =========================
+# TRAINER
+# =========================
 trainer = Trainer(
 
     model=model,
@@ -121,3 +153,9 @@ model.save_pretrained("backend/fake_review_model")
 tokenizer.save_pretrained("backend/fake_review_model")
 
 print("Model training completed and saved!")
+
+# =========================
+# FINAL EVALUATION
+# =========================
+eval_results = trainer.evaluate()
+print("\nEvaluation Results:", eval_results)

@@ -2,17 +2,81 @@
 <html>
 
 <head>
-    <title>Fake Review Detector</title>
+    <meta charset="UTF-8">
+    <title>TrustScan AI</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <h2>Fake Review Detector</h2>
+    <div class="popup">
 
-    <button id="scan">Scan Reviews</button>
+        <header class="header">
 
-    <p id="result">Waiting for scan...</p>
+            <div class="logo">
+                <div class="icon">🛡️</div>
+
+                <div>
+                    <h1>TrustScan AI</h1>
+                    <p>Review Guard</p>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- SCORE SECTION -->
+
+        <div class="score-section">
+
+            <div class="circle">
+
+                <span id="score">--%</span>
+                <p>Authenticity</p>
+
+            </div>
+
+            <div id="status" class="status">
+                Select a review on the page
+            </div>
+
+        </div>
+
+
+
+        <!-- REVIEW PREVIEW -->
+
+        <div class="review-box">
+
+            <label>Selected Review</label>
+
+            <textarea id="reviewText" placeholder="Highlight a review on the webpage..." readonly></textarea>
+
+        </div>
+
+
+
+        <!-- ACTION BUTTONS -->
+
+        <div class="actions">
+
+            <button id="clearBtn">
+                Clear
+            </button>
+
+            <button id="checkBtn">
+                Check Review 🔍
+            </button>
+
+        </div>
+
+
+
+        <footer>
+            AI Engine • v1.0
+        </footer>
+
+    </div>
 
     <script src="popup.js"></script>
 

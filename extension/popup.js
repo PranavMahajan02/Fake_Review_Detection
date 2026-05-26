@@ -1,34 +1,86 @@
-document.getElementById("scan").addEventListener("click", async () => {
+const checkBtn = document.getElementById("checkBtn");
+const clearBtn = document.getElementById("clearBtn");
 
-    document.getElementById("result").innerText = "Checking selected text...";
+const textarea = document.getElementById("reviewText");
+const scoreText = document.getElementById("score");
+const statusText = document.getElementById("status");
 
-    let [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
-    let results = await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        func: () => window.getSelection().toString()
+// Load selected review automatically when popup opens
+document.addEventListener("DOMContentLoaded", () => {
+
+    chrome.storage.local.get(["selectedReview"], (result) => {
+
+        if (result.selectedReview) {
+            textarea.value = result.selectedReview;
+            statusText.innerText = "Review detected";
+        } else {
+            statusText.innerText = "Select a review on the page";
+        }
+
     });
 
-    let selectedText = results[0].result;
+});
 
-    if (!selectedText || selectedText.length < 5) {
-        document.getElementById("result").innerText = "Please select a review first.";
+
+// CHECK REVIEW BUTTON
+checkBtn.onclick = async () => {
+
+    const review = textarea.value.trim();
+
+    if (!review) {
+        alert("Select a review on the page first");
         return;
     }
 
-    let response = await fetch("http://127.0.0.1:5000/predict", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ review: selectedText })
-    });
+    statusText.innerText = "Analyzing...";
+    scoreText.innerText = "...";
 
-    let data = await response.json();
+    try {
 
-    document.getElementById("result").innerText =
-        "Prediction: " + data.prediction +
-        "\nFake Probability: " + data.fake_probability + "%" +
-        "\nTrust Score: " + data.trust_score + "%";
+        const response = await fetch("http://127.0.0.1:5000/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ review })
+        });
 
-});
+        const data = await response.json();
+
+        scoreText.innerText = data.trust_score + "%";
+
+        if (data.prediction === "Fake") {
+
+            statusText.innerText = "⚠ Fake Review";
+            document.querySelector(".circle").style.borderColor = "#ef4444";
+            scoreText.style.color = "#ef4444";
+
+        } else {
+
+            statusText.innerText = "✅ Genuine Review";
+            document.querySelector(".circle").style.borderColor = "#10b981";
+            scoreText.style.color = "#10b981";
+
+        }
+
+    } catch (err) {
+
+        console.error(err);
+        statusText.innerText = "Server error";
+
+    }
+
+};
+
+
+// CLEAR BUTTON
+clearBtn.onclick = () => {
+
+    textarea.value = "";
+    scoreText.innerText = "--%";
+    statusText.innerText = "Waiting for review";
+
+    chrome.storage.local.remove("selectedReview");
+
+};
