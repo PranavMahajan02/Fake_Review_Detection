@@ -4,7 +4,7 @@ import time
 from google import genai
 
 # 🔐 NEW API KEY
-client = genai.Client(api_key="AIzaSyBmzTFODPXwPM9OrQSMqhl9jrxlanY-qb0")
+client = genai.Client(api_key="")
 
 print("Generating AI reviews using Gemini...")
 
